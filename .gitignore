@@ -1,0 +1,6 @@
+# Debug symbols of the Windows companion (rebuilt with the exe)
+*.pdb
+# Superseded Studio
+studio.old.html
+# Python caches
+__pycache__/

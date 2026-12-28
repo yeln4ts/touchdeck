@@ -1,0 +1,2 @@
+# Lets the logged-in desktop user open the TouchDeck Studio serial port (browser Web Serial).
+SUBSYSTEM=="tty", ATTRS{idVendor}=="303a", ATTRS{idProduct}=="4005", TAG+="uaccess"
