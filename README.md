@@ -27,7 +27,7 @@ Open `studio.html` in Chrome, Chromium, Edge or Brave on any computer, either as
 a local file or from any web host, and click **Connect TouchDeck over USB**. The
 page talks to the board's USB serial port directly (Web Serial), so no Python or
 helper is needed. Firefox and Safari don't support this. Only one program can use
-the port at a time, so stop `local_studio.py` first. After the first connection,
+the port at a time (close Studio before flashing). After the first connection,
 Chrome reconnects automatically when the page is reopened or the board is
 plugged back in. Unsaved edits are kept if the cable is pulled.
 
@@ -40,14 +40,7 @@ sudo udevadm control --reload && sudo udevadm trigger
 
 Then unplug and replug the TouchDeck. Windows and macOS need no setup.
 
-## Studio over the USB cable with the Python helper
-
-On Linux, run `python3 local_studio.py` from the source directory with
-pyserial installed. Open http://localhost:8765 in the browser. This uses
-the USB Studio serial interface alongside the HID keyboard and mouse.
-USB saves apply immediately. Close on-device editors before using the USB editor.
-The helper listens only on the laptop's loopback interface. Stop it with
-Ctrl+C when running it in a terminal.
+## Editing on the TouchDeck
 
 In Edit layout, drag a tile to empty grid cells to move it, or onto another
 tile in the same page or bottom bar to exchange their slots and sizes.
@@ -170,10 +163,11 @@ release BOOT to enter the ESP32-S3 download loader.
 
 ## Enclosure
 
-The enclosure directory contains editable millimetre-based geometry and
-a printable 30° open-sided shell. Slice with the flat base on the bed.
-The side openings provide cable access and cooling. Check fit and connector
-clearance on the physical board before using the enclosure in service.
+`enclosure/` holds the case and stand (rev B, "Slate"): two case styles, rim and
+frameless, plus a separate 35° stand. See `enclosure/README.md` for printing,
+fit tests and assembly. `touchdeck_enclosure.py` regenerates the STL files in
+`enclosure/stl/`. `enclosure/board/` has Waveshare's STEP model of the board, the
+source of every board dimension the design uses.
 
 ## Firmware updates without buttons
 
