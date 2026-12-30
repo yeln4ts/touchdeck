@@ -1,12 +1,12 @@
 """Flash the TouchDeck firmware onto any Waveshare ESP32-S3-Touch-LCD-5B plugged in over USB.
 
-    python deploy-v1.py                 # the only board plugged in
-    python deploy-v1.py --board B81F3F  # pick one of several (any part of its serial number)
-    python deploy-v1.py --list          # show the boards that are plugged in
+    tools/deploy.sh                 # the only board plugged in
+    tools/deploy.sh --board B81F3F  # pick one of several (any part of its serial number)
+    tools/deploy.sh --list          # show the boards that are plugged in
 
 A board already running the TouchDeck firmware is switched into update mode over USB, so no buttons
 are needed. A board with other firmware (e.g. Waveshare's demo) needs BOOT+RESET once.
-Before the first flash of a board, its whole flash is saved to outputs/flash-backups/ so the
+Before the first flash of a board, its whole flash is saved to backups/ (not committed) so the
 original firmware can be restored (skip with --no-backup).
 """
 from pathlib import Path
@@ -19,13 +19,11 @@ import time
 
 import serial
 
-workspace = Path(__file__).resolve().parent.parent
-build = workspace / "work/touchdeck-v1/build"
-backups = workspace / "outputs/flash-backups"
+repo = Path(__file__).resolve().parent.parent
+build = repo / "firmware/build"
+backups = repo / "backups"
 by_id = Path("/dev/serial/by-id")
 FLASH_BYTES = 16 * 1024 * 1024
-# The first board's original flash was saved before this script handled several boards.
-LEGACY_BACKUPS = {"B81F3FBDEA80": workspace / "outputs/TouchDeck-original-flash.bin"}
 
 # How a board shows up, by state. The serial number is its MAC address, written differently by each.
 KINDS = (("touchdeck", "usb-TouchDeck_*"),               # running the TouchDeck firmware
@@ -138,7 +136,7 @@ def main():
 
     board, ports = pick_board(options.board)
     print(f"Board {board}: {describe(ports)}")
-    backup = LEGACY_BACKUPS.get(board, backups / f"original-{board}.bin")
+    backup = backups / f"original-{board}.bin"
     if not options.no_backup and not (backup.exists() and backup.stat().st_size == FLASH_BYTES):
         if "touchdeck" in ports and "jtag" not in ports:
             print("Note: this board already runs TouchDeck, so the backup holds TouchDeck, not the "

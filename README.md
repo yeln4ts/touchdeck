@@ -1,4 +1,12 @@
-# TouchDeck V1 candidate
+# TouchDeck
+
+| Folder | What |
+|---|---|
+| `firmware/` | ESP-IDF 5.5 project (LVGL 9, TinyUSB): `tools/build.sh` builds it here |
+| `studio/studio.html` | TouchDeck Studio, the layout editor (Chrome/Edge, over USB) |
+| `companion/windows/` | Windows mute-state companion |
+| `enclosure/` | Case and stand (rev B "Slate"), STL files, renders, board STEP model |
+| `tools/` | Build and flash scripts, Linux udev rule |
 
 Hardware target is the 1024 × 600 Waveshare ESP32-S3-Touch-LCD-5B.
 This build uses USB keyboard and consumer controls, a touch layout with
@@ -13,17 +21,17 @@ idle and USB suspend backlight behavior.
   into programming mode. Enable USB switches back to the controls.
 - Open Settings → Edit layout and choose a button to change its label or confirmation.
   Shortcut actions are paused while the editor is active.
-- To edit the layout on a computer, open studio.html in Chrome or Edge and click
+- To edit the layout on a computer, open `studio/studio.html` in Chrome or Edge and click
   Connect (USB cable). There is no Wi-Fi mode.
 - To set a shortcut in Studio: click a button (or an empty square to add one),
   set "When tapped" to Keyboard shortcut, press the keys, then Save to TouchDeck.
   Shortcuts the desktop grabs (such as Super+…) can be set with the Ctrl/Shift/
   Alt/Super toggles and the key list instead. F13–F24 are free keys you can bind
-  in Hyprland. Macros (Macros button) chain shortcuts or media keys with pauses.
+  in Hyprland. "Several actions" runs a list of actions with pauses.
 
 ## Studio over the USB cable (no install)
 
-Open `studio.html` in Chrome, Chromium, Edge or Brave on any computer, either as
+Open `studio/studio.html` in Chrome, Chromium, Edge or Brave on any computer, either as
 a local file or from any web host, and click **Connect TouchDeck over USB**. The
 page talks to the board's USB serial port directly (Web Serial), so no Python or
 helper is needed. Firefox and Safari don't support this. Only one program can use
@@ -34,7 +42,7 @@ plugged back in. Unsaved edits are kept if the cable is pulled.
 Linux needs permission to open the port, once per computer:
 
 ```sh
-sudo install -m 644 70-touchdeck.rules /etc/udev/rules.d/
+sudo install -m 644 tools/70-touchdeck.rules /etc/udev/rules.d/
 sudo udevadm control --reload && sudo udevadm trigger
 ```
 
@@ -69,20 +77,19 @@ and apply the configuration on the board to use the imported layout.
 
 ## Build
 
-Activate ESP-IDF v5.5.2 or a compatible ESP-IDF 5.5 installation.
+Needs ESP-IDF 5.5 (5.5.2 used). Say where it is in `tools/local.env` (see
+`tools/README.md`), then:
 
 ```sh
-git clone https://github.com/waveshareteam/ESP32-S3-Touch-LCD-5.git waveshare
-git -C waveshare checkout 77252e5ebd2f1ff9b06e22d8693903c960652669
-python3 prepare.py waveshare touchdeck-idf
-cd touchdeck-idf
-idf.py set-target esp32s3
-idf.py build
+tools/build.sh            # firmware/build
+tools/deploy.sh           # flash the connected TouchDeck (close Studio first)
 ```
 
-The preparation script preserves the upstream checkout and selects the
-1024 × 600 panel. Firmware uses a 1,500 KiB app partition on the 16 MB
-part, preserving the existing location and size of the NVS partition.
+The project started from Waveshare's `09_lvgl_v9_demo` (ESP32-S3-Touch-LCD-5,
+commit 77252e5e); `firmware/components/` is their panel and touch port, set to the
+1024 × 600 panel at a 30 MHz pixel clock. Partitions: NVS at 0x9000 (kept from the
+demo, so layouts survive), an 8 MB app, and a 4 MB `icons` partition holding the
+icon fonts.
 
 ## Controls and recovery
 
@@ -171,13 +178,13 @@ source of every board dimension the design uses.
 
 ## Firmware updates without buttons
 
-`work/deploy-v1.py` sends `BOOTLOADER` over the TouchDeck's USB serial port; the
+`tools/deploy.sh` sends `BOOTLOADER` over the TouchDeck's USB serial port; the
 firmware restarts into the chip's USB download mode, the script flashes, then
 restarts the deck with a watchdog reset. Close Studio first (it holds the port).
 
 It works with any board of this model: `--list` shows the boards plugged in, and
 `--board <part of serial>` picks one when several are. A board that doesn't run
 TouchDeck yet (Waveshare's demo firmware) needs BOOT+RESET for its first flash;
-before that first flash its whole flash is saved to `outputs/flash-backups/` so
+before that first flash its whole flash is saved to `backups/` (not committed) so
 the original firmware can be restored (`--no-backup` skips it). BOOT+RESET is
 otherwise only needed if the firmware itself is broken.

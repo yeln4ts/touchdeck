@@ -1,6 +1,13 @@
+# Firmware build output and downloaded components
+firmware/build/
+firmware/managed_components/
+firmware/sdkconfig.old
+# This computer's ESP-IDF location
+tools/local.env
+# Each board's original flash (whole-chip dump, board specific)
+backups/
 # Debug symbols of the Windows companion (rebuilt with the exe)
 *.pdb
 # Superseded Studio
 studio.old.html
-# Python caches
 __pycache__/

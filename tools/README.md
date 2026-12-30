@@ -1,13 +1,18 @@
-# Workspace scripts
+# Tools
 
-Copies of the scripts used to build and flash. They expect the original workspace
-layout, so copy them into its `work/` folder before running them:
+- `build.sh`: builds the firmware in `firmware/build`.
+- `deploy.sh`: flashes it. A board running the TouchDeck firmware is put into update
+  mode over USB, so no BOOT/RESET buttons are needed. The first time a board is
+  flashed, its whole original flash is saved to `backups/original-<serial>.bin`.
+  `--list` shows connected boards, `--board <serial>` picks one, `--no-backup` skips
+  the backup. Close Studio first: it holds the serial port.
+- `70-touchdeck.rules`: Linux udev rule so the browser can open the TouchDeck port.
 
-- `work/esp-idf`, `work/idf-tools`: ESP-IDF 5.5
-- `work/touchdeck-v1`: the project created by `prepare.py`
-- `outputs/flash-backups`: per-board flash backups written by `deploy-v1.py`
+ESP-IDF 5.5 is not in the repository. Create `tools/local.env` (not committed):
 
-`build-v1.sh` builds the firmware. `deploy-v1.py` puts a TouchDeck into update mode
-over USB (no BOOT/RESET buttons needed), backs up a new board's flash once, and
-flashes it. `--list` shows connected boards, `--board <serial>` picks one.
-Close Studio first: it holds the serial port.
+```sh
+TD_IDF=/path/to/esp-idf
+TD_IDF_TOOLS=/path/to/idf-tools          # IDF_TOOLS_PATH, default ~/.espressif
+TD_EXTRA_PATH=/dir/with/cmake            # optional, prepended to PATH
+TD_PYTHON=/path/to/python-with-esptool   # Python with esptool and pyserial
+```
